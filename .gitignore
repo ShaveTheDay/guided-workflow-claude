@@ -30,14 +30,19 @@ Thumbs.db
 .env
 .env.local
 
+# Personal instructions
+CLAUDE.local.md
+
+# Workflow session data (approvals and reviews waiting to be recorded)
+.workflow/run/
+
 # Claude Code — ignore session state but track project config
 .claude/*
-!.claude/CLAUDE.md
-!.claude/AGENTS.md
 !.claude/settings.json
 !.claude/skills/
 !.claude/hooks/
 !.claude/agents/
+!.claude/rules/
 .claude/settings.local.json
 
 # Test / Coverage

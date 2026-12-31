@@ -22,16 +22,23 @@ dev = [
 package = false
 
 # ----- Ruff Configuration -----
-# Defaults from the global ~/.claude/CLAUDE.md. Override in the project's .claude/CLAUDE.md if needed.
+# T20 refuses print() and ANN requires type hints. Change these during discovery if needed.
 
 [tool.ruff]
 line-length = 88
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "D"]
+select = ["E", "W", "F", "D", "ANN", "T20"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN"]
+"scripts/**" = ["T20"]
+".workflow/**" = ["E501", "T20"]
+".claude/hooks/**" = ["E501", "T20"]
+".workflow/tests/**" = ["ANN", "D"]
 
 # ----- Pytest Configuration -----
 

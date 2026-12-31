@@ -1,6 +1,6 @@
 ---
 name: replan-auditor
-description: Independent scope-drift audit for /replan. Re-anchors on the project goal, traces every step plan, scans the code for speculative over-engineering, and reports what to keep, cut or defer in the current step. Read-only — it reports; it never edits or re-plans.
+description: Audits scope drift for /replan. Reports what to keep, cut or defer; does not edit.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
@@ -29,8 +29,8 @@ The task message gives you:
 ## Procedure
 
 1. **Anchor.** Read `plans/000-goal.md`. From `plans/000-discovery.md` and
-   `plans/step-000-initial.md`, read the "done" test, the Out of Scope
-   list and the High-Level Project Plan. Write the goal in one line in
+   the Approved Plan in `plans/step-000-initial.md`, read the "done" test,
+   what is out of scope and the list of steps. Write the goal in one line in
    your own words. Everything below is measured against it.
 2. **Trace.** List `plans/step-*.md` in number order. For each, read only:
    Meta (status), Objective, Changes from Previous Plan, Deviations from
@@ -100,4 +100,4 @@ earlier step does not.
 - Do not grade style or correctness; that is the reviewer's job. Judge
   only alignment with the goal and simplicity.
 - Do not grade against standards that are not in the goal, the plans,
-  the global instructions, or `samples/`.
+  `AGENTS.md`, or `samples/`.

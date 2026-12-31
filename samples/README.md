@@ -18,8 +18,7 @@ Place code samples here that demonstrate:
 
 When the Implementer role writes code, it will check this folder and match the
 patterns it finds here. If no samples are present, Claude falls back to the
-default code standards in the global `~/.claude/CLAUDE.md`, plus any
-overrides in `.claude/CLAUDE.md` § Project-Specific Rules.
+code standards and project rules in `AGENTS.md`.
 
 ## Guidelines
 

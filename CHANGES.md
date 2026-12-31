@@ -1,5 +1,104 @@
 # Changes
 
+## Version 25 (2026-12-30) — guards fixed, no global setup, a workflow script, less context
+
+Covers the planned versions 23 (guards), 24 (project-level settings) and 25 (script and
+context). To upgrade, see `MIGRATION.md`.
+
+### Sizes
+
+Estimated tokens: characters divided by four.
+
+| Measure | Version 22 | Version 25 |
+|---|---|---|
+| Instructions loaded in every session | about 5,700 | about 590, including skill descriptions |
+| Step plan template | about 3,700 | about 420 |
+| Discovery text loaded at once | about 5,100 | about 410 at most per file |
+| Built-in tool descriptions at startup (Claude Code 2.1.358) | about 10,500 | about 4,200 |
+| Files to copy to `~/.claude/` | 2 | 0 |
+
+### Guards
+
+- Edits are judged by comparing the whole file before and after, for `Edit`, `Write`,
+  `MultiEdit` and `replace_all`. Version 22 looked only at the edited text.
+- The shell guard reads commands inside wrappers, subshells, groups, loops and substitutions,
+  follows `cd`, and ignores `>` inside quotes. Of the 94 commands in `test_guards.py` that must
+  be refused, version 22 let 63 through. Of the 53 harmless ones, it refused 22.
+- Git is now a list of commands that only read. Anything else, including a git alias, is refused.
+- After each shell command, protected files are compared with a snapshot. Changes are reported.
+- Resumed and compacted sessions keep their type. A fork of a planned step is a planning session.
+  Recording a revision makes the session a planning session.
+- Both guards block the action if they fail or cannot read their input.
+- `.claude/settings.local.json`, `.workflow/` and `plans/state.json` are protected too.
+
+### Settings
+
+- Permissions moved into `.claude/settings.json`. `settings.global.json` is gone.
+- `ToolSearch` is no longer refused. Measured: refusing it roughly doubles the tool descriptions
+  loaded at startup, because every tool then loads in full.
+- Refused because the workflow does not use them: `Workflow`, `ScheduleWakeup`, `ListAgents`,
+  `ReportFindings`, `Monitor`, `RemoteTrigger`, `SendMessage`, the scheduling and worktree tools.
+  `Monitor` also runs shell commands.
+- No longer refused: the MCP resource tools (needed if a project uses MCP servers, and loaded on
+  demand). `TeamCreate` and `TeamDelete` no longer exist.
+- Files in the Code Plan are edited without asking. Version 22 asked for every edit. All other
+  project files still ask.
+- `showClearContextOnPlanAccept` is off, because Claude Code does not pass the approved plan to
+  the hooks when it is used. Found in a live test.
+
+### Script
+
+- `.workflow/wf.py` writes every status, date, heading level and review. `plans/state.json`
+  replaces `plans/CURRENT_PLAN` and the `Onboarded` flag.
+- Approved plans and review reports are saved by hooks, not copied by the model.
+- `prompt_time.py` and `check_plan.py` are gone: the script writes what they checked.
+- Step 000 is generated from the goal and the approved onboarding plan. Findings and decisions
+  stay in `plans/000-discovery.md`.
+- One command was added to the plan's list: `status`, which replaces five shell pipelines in
+  `/replan`.
+- Ruff now also refuses `print()` (`T20`) and requires type hints (`ANN`).
+
+### Where the version 22 instructions went
+
+| Version 22 section | Now |
+|---|---|
+| Global: When These Rules Apply | Deleted: nothing is global |
+| Global: Default Environment | `AGENTS.md` |
+| Global: Git Policy | Enforced. One line in `AGENTS.md` about suggesting commits |
+| Global: Step-Based Process, statuses, revisions, timestamps | Script, roles |
+| Global: Code Standards | `AGENTS.md`, `pyproject.toml` |
+| Global: Communication, questions | `AGENTS.md` |
+| Global: Shell commands | `CLAUDE.local.example.md` |
+| Project: Session Start | `session_context.py`, first line of `AGENTS.md` |
+| Project: Overview, Environment, Project-Specific Rules | `AGENTS.md` |
+| Project: Structure, What the Hooks Enforce | `README.md` |
+| Project: Rollback Procedure | `wf.py rollback` |
+| Project: Pre-Clear Checklist | Checks in `wf.py implemented` and `finish` |
+| Project: Context Transition | `README.md`, printed by the script |
+| Roles: Discoverer, Planner, Implementer, Reviewer | `.workflow/roles/` |
+| Roles: Transitions, Workflow Behaviour | Script |
+| Roles: Handoff Protocol | Implementer role |
+
+### Tests
+
+The 92 checks of version 22 moved to `.workflow/tests/test_v22_checks.py`. These changed because
+they asserted the old behaviour:
+
+- Creating a step plan, setting it active, adding a revision or marking a rollback with the edit
+  tools was allowed. It is now refused: the script does it.
+- Setting `in-progress` with the edit tools was allowed in a building session. It is now refused.
+- Editing code while the step is still `planned` was allowed. It now needs `wf.py start` first.
+- The `check_plan.py` and `prompt_time.py` checks, and those for the skills' shell pipelines, are
+  replaced by checks of what the script writes and prints.
+
+### Not done
+
+- Phases 5 and 6 of the plan (OpenCode, less capable models). The rules in `policy.py` do not
+  depend on Claude Code. The port table under version 18 is out of date: OpenCode's permission
+  and plugin system has changed since.
+- A full step with a real model. The live tests used the real Claude Code program with scripted
+  model replies.
+
 ## Version 22 (2026-11-21) — `/replan` and the "simplest thing that works" rule
 
 | Area | Change | Found by |
